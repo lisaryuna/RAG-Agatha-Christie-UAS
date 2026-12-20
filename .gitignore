@@ -1,0 +1,16 @@
+.venv/
+.venv-uas/
+__pycache__/
+*.pyc
+.env
+*.gguf
+*.pdf
+data/
+reports/
+*.npy
+*.npz
+*.faiss
+*.pkl
+*.db
+.vscode/
+index/

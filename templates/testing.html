@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>System Testing · Christie Reader</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='sources.js') }}" defer></script>
+  <script src="{{ url_for('static', filename='testing.js') }}" defer></script>
+</head>
+<body>
+  <header class="masthead">
+    <a class="wordmark" href="/">Christie Reader</a>
+    <nav class="nav"><a href="/">Chat</a><a href="/testing" aria-current="page">Testing</a></nav>
+  </header>
+  <main class="workspace testing-workspace">
+    <section class="testing-intro">
+      <p class="author">And Then There Were None</p>
+      <h1>System testing</h1>
+      <p class="subtitle">Hybrid retrieval · Cross-Encoder reranking · Top-K {{ top_k }}</p>
+      <p class="muted">Demonstration tests. Some questions reuse earlier evaluation cases. These results are not RAGAS scores.</p>
+    </section>
+    <section class="test-dashboard" aria-label="Test summary">
+      <div><span>Completed</span><strong id="completed">0 / {{cases|length}}</strong></div>
+      <div><span>Pass</span><strong id="passed">0</strong></div>
+      <div><span>Fail</span><strong id="failed">0</strong></div>
+      <div><span>Needs review</span><strong id="pending">0</strong></div>
+      <div><span>Errors</span><strong id="errors">0</strong></div>
+    </section>
+    <section class="query-panel test-controls">
+      <div class="test-selects">
+        <label>Category<select id="category"></select></label>
+        <label>Test case<select id="test-case"></select></label>
+      </div>
+      <div class="expected-panel">
+        <p id="test-question" class="test-question"></p>
+        <p class="muted">Expected behavior</p>
+        <p id="expectation"></p>
+        <p id="reference" class="muted"></p>
+      </div>
+      <div class="test-actions">
+        <button id="run-one" class="primary">Run selected test</button>
+        <button id="run-category" class="secondary">Run category</button>
+        <button id="run-all" class="secondary">Run all tests</button>
+        <button id="stop" class="secondary" disabled>Stop after current</button>
+        <button id="export" class="secondary" disabled>Export JSON</button>
+      </div>
+      <p class="muted">Tests run sequentially. A full run can take 15–25 minutes or longer on a local model. Export before leaving this page.</p>
+    </section>
+    <p id="test-status" class="status" role="status" aria-live="polite" hidden></p>
+    <section class="test-results">
+      <div class="result-heading"><h2>Test results</h2><span class="muted">Factual answers require manual review.</span></div>
+      <div id="test-results"></div>
+    </section>
+  </main>
+  <script id="test-data" type="application/json">{{ cases|tojson }}</script>
+  <dialog id="source-dialog" aria-labelledby="dialog-heading">
+    <div class="dialog-header"><h2 id="dialog-heading">Source</h2><button type="button" id="close-dialog" class="close" aria-label="Close source">×</button></div>
+    <p id="dialog-location" class="muted"></p>
+    <blockquote id="dialog-text"></blockquote>
+    <a id="original-link" target="_blank" rel="noopener noreferrer" hidden>Open original source ↗</a>
+    <details id="page-preview" hidden><summary>View original PDF page</summary><img id="page-image" alt="Original PDF page"></details>
+  </dialog>
+</body></html>
