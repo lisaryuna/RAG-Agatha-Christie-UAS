@@ -1,64 +1,73 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Christie Reader</title>
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-  <script src="{{ url_for('static', filename='sources.js') }}" defer></script>
-  <script src="{{ url_for('static', filename='script.js') }}" defer></script>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Christie Reader</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<link rel="stylesheet" href="{{ url_for('static', filename='reader.css') }}">
+<script defer src="{{ url_for('static', filename='sources.js') }}"></script>
+<script defer src="{{ url_for('static', filename='reader.js') }}"></script>
 </head>
 <body>
-  <header class="masthead">
-    <a class="wordmark" href="/">Christie Reader</a>
+<svg style="display:none" aria-hidden="true"><defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14M5 9l4 .5M15 9.5l4-.5"/></symbol>
+<symbol id="plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+<symbol id="panel" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M9 4v16"/></symbol>
+</defs></svg>
+<button id="shade" aria-label="Close history" tabindex="-1" hidden></button>
+<aside id="rail" aria-label="Conversations">
+  <div class="brand"><svg aria-hidden="true"><use href="#book"/></svg>Christie Reader<button class="icon" id="hide" aria-label="Hide history"><svg><use href="#panel"/></svg></button></div>
+  <button id="new"><svg><use href="#plus"/></svg>New chat</button>
+  <h2>Chat history</h2>
+  <div id="threads"></div>
+  <p class="privacy" id="privacy">History is saved in this browser.</p>
+</aside>
+<main>
+  <header>
+    <button class="icon" id="show" aria-label="Show history" aria-controls="rail"><svg><use href="#panel"/></svg></button>
+    <span id="book-title">And Then There Were None</span>
     <nav class="nav"><a href="/" aria-current="page">Chat</a><a href="/testing">Testing</a></nav>
+    <button id="quick" class="icon" aria-label="New chat"><svg><use href="#plus"/></svg></button>
   </header>
-
-  <main class="workspace">
-    <section class="intro">
-      <p class="author">Agatha Christie</p>
-      <h1>And Then There<br class="desktop-break"> Were None</h1>
-      <p class="subtitle">Explore the novel, its characters and adaptations using answers grounded in the source material.</p>
-      <p class="spoiler">Contains spoilers · Ask in English</p>
-    </section>
-
-    <section class="query-panel" aria-label="Ask a question">
-      <form id="ask-form">
-        <div class="form-heading">
-          <label for="question">Your question</label>
-          <span id="char-count" class="muted">0 / 600</span>
-        </div>
-        <textarea id="question" name="question" maxlength="600" rows="3" required placeholder="What was Vera Claythorne's occupation?"></textarea>
-        <div class="form-actions">
-          <span class="muted">Hybrid retrieval · Top-K {{ top_k }}</span>
-          <button type="submit" id="submit">Ask question <span aria-hidden="true">↗</span></button>
-        </div>
-      </form>
-      <div class="examples">
-        <span>Try asking</span>
-        <button type="button" class="example">How old was Emily Brent?</button>
-        <button type="button" class="example">Who directed the 1965 film?</button>
-        <button type="button" class="example">What was the island's original name?</button>
+  <div id="notice" role="alert" hidden></div>
+  <div id="scroll">
+    <section id="welcome">
+      <svg class="island" viewBox="0 0 400 132" aria-hidden="true">
+        <circle fill="#e3ac67" cx="249" cy="66" r="43"/>
+        <g fill="none" stroke="#536c61" stroke-linecap="round" stroke-width="1.2">
+          <path d="M20 101h358M46 106h280m-232 5h240m-259 6h137m-60 6h90m-63 5h33M40 68h53m-24-4h43m184 10h64m-48-5h38"/>
+          <path d="M98 31q8-2 12 5 4-7 12-6m10-12q6-1 9 4 3-6 10-6m149 22q5-1 9 4 2-5 9-5"/>
+        </g>
+        <path fill="#83988b" d="M46 101l32-9 17-12 15 1 11-5 19-2 37-13 43 6 26 12 30-1 16 9 13-1 20 9 21 6z"/>
+        <g stroke="#203f39" stroke-width="2" fill="#faf8ef">
+          <path d="M145 75V50h94v28zM168 50V34h45v16M175 34v-6h6v6m22 0v-9h6v9"/>
+          <path fill="#203f39" d="M140 50l8-5h90l6 5zM164 34l6-4h42l6 4z"/>
+          <path stroke-width="5" stroke-dasharray="4 4" d="M151 57h83m-82 8h84m-62-25h35"/>
+        </g>
+        <path fill="#24463e" d="M55 101l48-14 20-1 8-7 13-2 13-4 24-6 33 4 7-2 17 4 8-1 8 5 23 6 21 10 13 1 19 7z"/>
+        <path stroke="#91a699" stroke-width="1.2" fill="none" d="M95 96l20-6 11 1 10-8 23-5m-31 18 20-11 14-1 18-10m-29 22 20-9 9-1 16-12m-7 18 17-16m-6 19 19-19 10 3m-9 13 12-11 13 2 18 9m-18 3 8-6 22 6"/>
+      </svg>
+      <p class="byline">Agatha Christie</p>
+      <h1>And Then There Were None</h1>
+      <p class="guide">Ask about the novel or its adaptations. Select a citation to read the source.</p>
+      <div id="prompts">
+        <button>How old was Emily Brent?</button>
+        <button>What was the title of the recording?</button>
+        <button>Who directed the 1965 film?</button>
       </div>
     </section>
-
-    <div id="status" role="status" aria-live="polite" class="status" hidden></div>
-    <section id="result" class="result" hidden>
-      <div class="answer-panel">
-        <div class="result-heading"><h2>Answer</h2><span id="result-meta" class="muted"></span></div>
-        <p id="asked-question" class="asked"></p>
-        <div id="answer" class="answer-text"></div>
-      </div>
-      <aside id="source-panel" class="sources" aria-label="Retrieved evidence">
-        <div class="result-heading"><h2>Sources</h2><span id="source-count" class="muted"></span></div>
-        <p id="source-note" class="muted"></p>
-        <div id="sources"></div>
-      </aside>
-    </section>
-
-    <footer class="technical"><span>Qwen3.5 4B · Nomic Embed Text v1.5</span><span>Top-K {{ top_k }} · Local inference</span></footer>
-  </main>
-
+    <section id="messages" role="log" aria-label="Conversation" aria-live="polite"></section>
+  </div>
+  <footer>
+    <form id="composer">
+      <textarea id="question" rows="1" maxlength="600" aria-label="Your question" placeholder="Ask a question in English…" required></textarea>
+      <div class="controls"><span>Hybrid retrieval · Top-K {{ top_k }}</span><span id="count"></span>
+      <button id="send" aria-label="Send question" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-7 7 7-7 7 7"/></svg></button></div>
+    </form>
+    <p>Each question is answered separately. Include character names. Answers may contain spoilers.</p>
+  </footer>
+</main>
   <dialog id="source-dialog" aria-labelledby="dialog-heading">
     <div class="dialog-header"><h2 id="dialog-heading">Source</h2><button type="button" id="close-dialog" class="close" aria-label="Close source">×</button></div>
     <p id="dialog-location" class="muted"></p>
